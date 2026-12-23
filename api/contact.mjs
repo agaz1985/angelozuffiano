@@ -4,7 +4,6 @@
 // Optional: CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL.
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
-const DEFAULT_TO = "agaz1985@gmail.com";
 const DEFAULT_FROM = "Angelo Zuffianò <job@angelozuffiano.com>";
 
 const clean = (value) => (typeof value === "string" ? value.trim() : "");
@@ -74,14 +73,14 @@ export default async function handler(req, res) {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
+  const to = process.env.CONTACT_TO_EMAIL;
+  if (!apiKey || !to) {
     return res.status(503).json({
       ok: false,
       error: "The contact form is not configured yet. Please send an email instead.",
     });
   }
 
-  const to = process.env.CONTACT_TO_EMAIL || DEFAULT_TO;
   const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM;
 
   try {

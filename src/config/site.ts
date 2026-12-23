@@ -10,7 +10,8 @@ export const siteConfig = {
     "Senior machine learning researcher in medical imaging. Writing about physics, simulations, and the occasional side project.",
   siteUrl: "https://angelozuffiano.com",
   authorName: "Angelo Zuffianò",
-  email: "agaz1985@gmail.com",
+  /** Public contact address; left empty so the contact form is the only way in. */
+  email: "",
   language: "en",
   dateLocale: "en-US",
   locale: "en_US",
