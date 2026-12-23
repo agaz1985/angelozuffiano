@@ -77,7 +77,7 @@ export default async function handler(req, res) {
   if (!apiKey || !to) {
     return res.status(503).json({
       ok: false,
-      error: "The contact form is not configured yet. Please send an email instead.",
+      error: "The contact form is not configured yet. Please try again later.",
     });
   }
 
