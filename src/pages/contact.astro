@@ -10,9 +10,6 @@ const allPosts = visiblePosts(await getCollection("posts"));
 const contact = siteConfig.contact;
 const action = contact.action.trim();
 const isEnabled = contact.enabled;
-/* No endpoint configured: keep the form usable and confirm the submit locally
-   rather than posting the page to nowhere. */
-const isDemo = isEnabled && action.length === 0;
 ---
 
 <BaseLayout title="Contact" description={`Get in touch with ${siteConfig.name}.`}>
@@ -38,7 +35,7 @@ const isDemo = isEnabled && action.length === 0;
         class="grid gap-5"
         action={action || undefined}
         method={contact.method}
-        data-contact-form={isDemo ? "" : undefined}
+        data-contact-form={isEnabled && action ? "" : undefined}
       >
         <div class="grid gap-2">
           <label class="text-sm font-semibold" for="contact-name">Name</label>
@@ -55,8 +52,14 @@ const isDemo = isEnabled && action.length === 0;
           <textarea id="contact-message" name="message" rows="7" required disabled={!isEnabled} class="field resize-y"></textarea>
         </div>
 
+        <!-- Honeypot for bots; real readers never see this field. -->
+        <div class="hidden" aria-hidden="true">
+          <label for="contact-gotcha">Leave this field empty</label>
+          <input id="contact-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
         <div class="flex flex-wrap items-center gap-4">
-          <button type="submit" disabled={!isEnabled} class="btn btn-solid">
+          <button type="submit" disabled={!isEnabled} class="btn btn-solid" data-contact-submit>
             {isEnabled ? "Send message" : "Form unavailable"}
           </button>
           <p class="contact-status text-sm leading-relaxed text-muted-foreground" role="status" aria-live="polite" data-contact-status></p>
@@ -65,7 +68,7 @@ const isDemo = isEnabled && action.length === 0;
         {
           !isEnabled && (
             <p class="text-sm leading-relaxed text-muted-foreground">
-              This form is disabled until a form endpoint is configured in <code>siteConfig.contact</code>.
+              This form is disabled until <code>siteConfig.contact</code> is enabled.
             </p>
           )
         }
@@ -74,23 +77,49 @@ const isDemo = isEnabled && action.length === 0;
   </main>
   <SiteFooter />
 
-  {
-    isDemo && (
-      <script is:inline>
-        document.querySelectorAll("[data-contact-form]").forEach((form) => {
-          form.addEventListener("submit", (event) => {
-            event.preventDefault();
-            const status = form.querySelector("[data-contact-status]");
-            if (status) {
-              status.textContent =
-                "Thanks. This demo form is not connected to an endpoint yet, so nothing was sent.";
-            }
-            form.reset();
+  <script is:inline>
+    (() => {
+      const form = document.querySelector("[data-contact-form]");
+      if (!form) return;
+
+      const status = form.querySelector("[data-contact-status]");
+      const button = form.querySelector("[data-contact-submit]");
+
+      if (new URLSearchParams(window.location.search).get("status") === "sent") {
+        if (status) status.textContent = "Thanks — your message was sent.";
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (status) status.textContent = "Sending…";
+        if (button) button.disabled = true;
+
+        try {
+          const response = await fetch(form.action, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
           });
-        });
-      </script>
-    )
-  }
+
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || !payload.ok) {
+            throw new Error(payload.error || "The message could not be sent. Please try again.");
+          }
+
+          form.reset();
+          if (status) status.textContent = "Thanks — your message was sent. I'll get back to you soon.";
+        } catch (error) {
+          if (status) {
+            status.textContent =
+              (error && error.message) ||
+              "The message could not be sent. Please try again or use the email address above.";
+          }
+        } finally {
+          if (button) button.disabled = false;
+        }
+      });
+    })();
+  </script>
 
   <style>
     .contact-status:empty {

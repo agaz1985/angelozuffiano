@@ -6,22 +6,26 @@ export const siteConfig = {
   name: "Angelo Zuffianò",
   tagline: "",
   title: "Angelo Zuffianò",
-  description: "",
+  description:
+    "Senior machine learning researcher in medical imaging. Writing about physics, simulations, and the occasional side project.",
   siteUrl: "https://angelozuffiano.com",
   authorName: "Angelo Zuffianò",
-  email: "",
+  email: "agaz1985@gmail.com",
   language: "en",
   dateLocale: "en-US",
   locale: "en_US",
   socialImage: "/og.png",
   /** Shown in the home sidebar "About" card. */
-  about: "",
+  about:
+    "Senior machine learning researcher working on AI for medical imaging. I write about the physics behind everyday devices, simulations, and side projects.",
   /**
-   * The contact form ships disabled until a real provider endpoint is pasted in.
+   * The contact form posts to the Vercel function in api/contact.mjs, which
+   * delivers through Resend. Set RESEND_API_KEY in Vercel (and optionally
+   * CONTACT_TO_EMAIL / CONTACT_FROM_EMAIL) to enable delivery.
    */
   contact: {
-    enabled: false,
-    action: "",
+    enabled: true,
+    action: "/api/contact",
     method: "post",
     responseTime: "Replies usually go out within two business days.",
   },
@@ -36,11 +40,21 @@ export const siteConfig = {
     category: "General",
     categoryId: "DIC_kwDOQzEsm84C0ijq",
   },
-  socials: [] as SocialLink[],
+  socials: [
+    { label: "GitHub", href: "https://github.com/agaz1985" },
+    { label: "LinkedIn", href: "https://linkedin.com/in/angantzuff" },
+    { label: "RSS", href: "/rss.xml" },
+  ] as SocialLink[],
 };
 
 /** Header navigation. Add or remove entries freely; the header renders them in order. */
-export const navigation: NavItem[] = [];
+export const navigation: NavItem[] = [
+  { label: "Posts", href: "/posts/" },
+  { label: "Contact", href: "/contact/" },
+];
 
 /** Secondary navigation rendered in the footer. */
-export const footerNavigation: NavItem[] = [];
+export const footerNavigation: NavItem[] = [
+  { label: "Contact", href: "/contact/" },
+  { label: "Privacy", href: "/privacy/" },
+];
