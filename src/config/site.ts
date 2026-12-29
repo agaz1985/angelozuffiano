@@ -1,6 +1,21 @@
 type NavItem = { label: string; href: string };
 type SocialLink = { label: string; href: string };
 
+export type ProjectLink = { label: string; href: string };
+
+export type Project = {
+  name: string;
+  description: string;
+  /** Preview screenshot in `public/projects/`, cropped to 16:10 by the card. */
+  image: string;
+  imageAlt: string;
+  /**
+   * Outbound links under the description. The first one also carries the
+   * title and the screenshot. A private repository simply has no source link.
+   */
+  links: ProjectLink[];
+};
+
 export const siteConfig = {
   /** Wordmark shown in the header and footer. Monograph uses text, never a logo image. */
   name: "Angelo Zuffianò",
@@ -48,9 +63,35 @@ export const siteConfig = {
   ] as SocialLink[],
 };
 
+/**
+ * Side projects shown on the home page. Each entry renders as a card with its
+ * preview screenshot on top; keep the description to a couple of sentences.
+ */
+export const projects: Project[] = [
+  {
+    name: "Moka Pot Simulator",
+    description:
+      "A stovetop moka pot you can watch in 3D. A physics model drives boiler temperature, pressure and flow while you change grind size, stove power and pot size, with cutaway, X-ray and infrared views.",
+    image: "/projects/mokapotsimulator.webp",
+    imageAlt:
+      "Moka Pot Simulator screenshot: a green moka pot on a hotplate in a sunlit kitchen, with brew settings beside live temperature and pressure readouts.",
+    links: [{ label: "Try the simulator", href: "https://mokapotsimulator.vercel.app/" }],
+  },
+  {
+    name: "retrolm",
+    description:
+      "A transformer LLM inference engine written from scratch in C and 32-bit x86 assembly, cross-compiled to run on a 1998 Pentium II under FreeDOS. The inference path leans on no PyTorch, NumPy or BLAS: the linear algebra is hand-written.",
+    image: "/projects/retrolm.webp",
+    imageAlt:
+      "retrolm banner: a pixel-art wordmark for the project over a circuit board, vacuum tubes and a floppy disk.",
+    links: [{ label: "Source on GitHub", href: "https://github.com/agaz1985/retrolm" }],
+  },
+];
+
 /** Header navigation. Add or remove entries freely; the header renders them in order. */
 export const navigation: NavItem[] = [
   { label: "Posts", href: "/posts/" },
+  { label: "Projects", href: "/#projects" },
   { label: "Contact", href: "/contact/" },
 ];
 

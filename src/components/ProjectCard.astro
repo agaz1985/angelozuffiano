@@ -1,0 +1,122 @@
+---
+import type { Project } from "@/config/site";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { name, description, image, imageAlt, links } = project;
+const primary = links[0];
+---
+
+<article class="project">
+  {
+    primary && (
+      <a href={primary.href} class="project-thumb" tabindex="-1" aria-hidden="true">
+        <img src={image} alt={imageAlt} loading="lazy" decoding="async" />
+      </a>
+    )
+  }
+
+  <h3 class="project-title">
+    {
+      primary ? (
+        <a href={primary.href} class="link-title">
+          <span class="link-title__text">{name}</span>
+        </a>
+      ) : (
+        name
+      )
+    }
+  </h3>
+
+  <p class="project-description">{description}</p>
+
+  {
+    links.length > 0 && (
+      <p class="meta project-links">
+        {links.map((link) => (
+          <a href={link.href} class="link-quiet project-link">
+            {link.label}
+            <span class="link-nudge__arrow link-nudge__arrow--next" aria-hidden="true">
+              →
+            </span>
+          </a>
+        ))}
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .project {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-thumb {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    transition: border-color var(--duration) var(--ease-out);
+  }
+
+  .project-thumb:hover,
+  .project-thumb:focus-visible {
+    border-color: var(--border-strong);
+  }
+
+  .project-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform var(--duration) var(--ease-out);
+  }
+
+  .project-thumb:hover img {
+    transform: scale(1.02);
+  }
+
+  .project-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.6vw, 1.625rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .project-description {
+    margin: 0.6rem 0 0;
+    color: color-mix(in srgb, var(--foreground) 88%, transparent);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .project-links {
+    margin: 0.9rem 0 0;
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted-foreground);
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.8125rem;
+  }
+
+  .project-link:hover .link-nudge__arrow--next,
+  .project-link:focus-visible .link-nudge__arrow--next {
+    transform: translateX(0.2rem);
+  }
+</style>
