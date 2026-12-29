@@ -22,7 +22,7 @@ npm run preview
 
 Posts live in `src/content/posts/<slug>/index.md` (Markdown, with KaTeX math enabled). Post images go in `images/` beside the post; videos and other public assets go in `public/`.
 
-Site settings, navigation, and socials live in `src/config/site.ts`; categories in `src/config/categories.ts`.
+Site settings, navigation, and socials live in `src/config/site.ts`; categories in `src/config/categories.ts`. The home page "Projects" section is driven by the `projects` array in the same file — preview screenshots go in `public/projects/`.
 
 ## Contact form
 
